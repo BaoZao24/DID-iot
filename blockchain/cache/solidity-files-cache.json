@@ -35,6 +35,41 @@
       "artifacts": [
         "IoTDID"
       ]
+    },
+    "D:\\code\\DID iot\\blockchain\\contracts\\IoTDIDAuth.sol": {
+      "lastModificationDate": 1754364660658,
+      "contentHash": "2f90bd73425b782eaa2aa404475c8753",
+      "sourceName": "contracts/IoTDIDAuth.sol",
+      "solcConfig": {
+        "version": "0.8.19",
+        "settings": {
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.19"
+      ],
+      "artifacts": [
+        "IoTDIDAuth"
+      ]
     }
   }
 }
