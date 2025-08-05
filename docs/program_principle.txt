@@ -1,0 +1,111 @@
+# IoT DID 系统运行原理说明文档
+
+## 1. 系统概述
+该系统是一个基于区块链的去中心化身份标识（DID）管理系统，主要用于物联网设备的身份管理。
+
+## 2. 核心功能及输入输出说明
+
+### 2.1 DID 注册 (Register DID)
+输入参数：
+- did: 设备标识符 (例如: "did:iot:device123")
+- publicKey: 公钥 (例如: "0x1234567890abcdef")
+- authMethod: 认证方法 (例如: "ecdsa-secp256k1")
+- endpoint: 设备端点 (例如: "https://device.example.com")
+
+可能的结果：
+- 成功：触发 DIDRegistered 事件，返回设备地址
+- 失败：如果 DID 已存在，将抛出错误
+
+### 2.2 DID 解析 (Resolve DID)
+输入参数：
+- did: 设备标识符
+
+输出结果：
+成功时返回五个值：
+1. controller: 控制者地址
+2. resolvedKey: 当前公钥
+3. resolvedMethod: 认证方法
+4. resolvedEndpoint: 端点URL
+5. isActive: 是否处于活动状态
+
+失败情况：
+- 如果 DID 不存在，将抛出错误
+
+### 2.3 DID 更新 (Update DID)
+输入参数：
+- did: 设备标识符
+- newKey: 新的公钥
+- authMethod: 认证方法
+- endpoint: 设备端点
+
+可能的结果：
+- 成功：触发 DIDUpdated 事件
+- 失败：
+  * 如果调用者不是 DID 控制者，返回错误："Not authorized to update this DID"
+  * 如果 DID 不存在，抛出错误
+
+### 2.4 DID 停用 (Deactivate DID)
+输入参数：
+- did: 设备标识符
+
+可能的结果：
+- 成功：触发 DIDDeactivated 事件，DID 状态变为非活动
+- 失败：
+  * 如果调用者不是 DID 控制者，返回错误："Not authorized to deactivate this DID"
+  * 如果 DID 不存在，抛出错误
+
+## 3. 运行流程示例
+
+### 正常流程示例：
+1. 注册新 DID：
+   ```javascript
+   did = "did:iot:device123"
+   publicKey = "0x1234567890abcdef"
+   authMethod = "ecdsa-secp256k1"
+   endpoint = "https://device.example.com"
+   结果：DID 注册成功
+   ```
+
+2. 查询 DID：
+   ```javascript
+   输入：did = "did:iot:device123"
+   输出：
+   - controller = 设备地址
+   - publicKey = "0x1234567890abcdef"
+   - authMethod = "ecdsa-secp256k1"
+   - endpoint = "https://device.example.com"
+   - isActive = true
+   ```
+
+### 异常流程示例：
+1. 重复注册：
+   ```javascript
+   did = "did:iot:device123"（已存在的DID）
+   结果：注册失败，返回错误
+   ```
+
+2. 未授权更新：
+   ```javascript
+   非控制者尝试更新 DID
+   结果：操作失败，返回 "Not authorized to update this DID"
+   ```
+
+## 4. 安全考虑
+1. 身份验证：
+   - 所有更新和停用操作都需要来自 DID 控制者
+   - 使用区块链地址作为身份验证方式
+
+2. 访问控制：
+   - 只有 DID 的控制者可以更新或停用 DID
+   - 注册新 DID 不需要特殊权限
+
+## 5. Gas 消耗参考
+- 注册 DID: 约 142,551 gas
+- 更新 DID: 约 46,651 gas
+- 部署合约: 约 1,308,266 gas
+
+## 6. 最佳实践
+1. 在进行任何操作前先检查 DID 是否存在
+2. 保存好控制者的私钥
+3. 在更新 DID 信息前先通过解析功能确认当前状态
+4. 考虑 Gas 成本，避免频繁更新操作
